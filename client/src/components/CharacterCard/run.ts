@@ -28,9 +28,9 @@ export interface RunPose {
   scaleY: number;
 }
 
-const CROUCH = 0.17;
-const LEAP = 0.44;
-const SETTLE = 0.75;
+const CROUCH = 0.22;
+const LEAP = 0.46;
+const SETTLE = 0.85;
 
 export const landingTime = (plan: RunPlan) => plan.runTime + CROUCH + LEAP;
 export const totalTime = (plan: RunPlan) => landingTime(plan) + SETTLE;
@@ -57,21 +57,31 @@ export function runPose(plan: RunPlan, time: number): RunPose {
     const stride = progress * strides;
     const hop = Math.abs(Math.sin(Math.PI * stride));
     const foot = Math.floor(stride) % 2 ? -1 : 1;
-    // Leans into the run and rocks from one foot to the other.
-    return pose(lerp(distance, takeoff, progress), floor - hop * height * 0.12, 12 + foot * 7 * hop, 0.87 + 0.19 * hop ** 0.7);
+    // Frantic cartoon sprint: deep bobblehead lean, exaggerated wobble, and rubber-hose squash & stretch.
+    return pose(
+      lerp(distance, takeoff, progress),
+      floor - hop * height * 0.18,
+      16 + foot * 13 * hop,
+      0.79 + 0.28 * hop ** 0.65,
+    );
   }
   if (t <= runTime + CROUCH) {
     const u = easeOut((t - runTime) / CROUCH);
-    return pose(takeoff, floor, lerp(12, -11, u), lerp(0.87, 0.7, u));
+    // Dramatic spring-loaded anticipation crouch before blasting off.
+    return pose(takeoff, floor, lerp(16, -18, u), lerp(0.79, 0.58, u));
   }
   const leap = (t - runTime - CROUCH) / LEAP;
   if (leap < 1) {
-    const arc = 4 * leap * (1 - leap) * height * 0.36;
-    const stretch = leap < 0.22 ? lerp(0.7, 1.2, leap / 0.22) : lerp(1.2, 1.07, (leap - 0.22) / 0.78);
-    return pose(lerp(takeoff, 0, leap), lerp(floor, 0, leap) - arc, leap < 0.4 ? lerp(-11, 13, leap / 0.4) : lerp(13, 0, (leap - 0.4) / 0.6), stretch);
+    // High comedic soaring arc with a mid-air Superman tilt and bracing before impact.
+    const arc = 4 * leap * (1 - leap) * height * 0.48;
+    const stretch = leap < 0.22 ? lerp(0.58, 1.28, leap / 0.22) : lerp(1.28, 1.09, (leap - 0.22) / 0.78);
+    const tilt = leap < 0.35 ? lerp(-18, 22, leap / 0.35) : leap < 0.78 ? lerp(22, -7, (leap - 0.35) / 0.43) : lerp(-7, 0, (leap - 0.78) / 0.22);
+    return pose(lerp(takeoff, 0, leap), lerp(floor, 0, leap) - arc, tilt, stretch);
   }
   const rest = t - landingTime(plan);
-  if (rest >= SETTLE) return { x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+  if (rest >= SETTLE - 1e-9) return { x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 };
   const fade = 1 - rest / SETTLE;
-  return pose(0, 0, 0, 1 - 0.27 * Math.exp(-5.5 * rest) * Math.cos(20 * rest) * fade);
+  // Slapstick jelly-boing settle with a tiny celebratory side-wobble.
+  const wobble = 6 * Math.exp(-5.2 * rest) * Math.sin(18 * rest) * fade;
+  return pose(0, 0, wobble, 1 - 0.34 * Math.exp(-5.0 * rest) * Math.cos(22 * rest) * fade);
 }

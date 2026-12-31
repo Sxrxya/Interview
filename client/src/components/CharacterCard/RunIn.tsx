@@ -1,5 +1,6 @@
 import { animate, useReducedMotion } from 'motion/react';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { playFootstep, playLandingBoing, playLeap } from '../../services/sounds.ts';
 import { footfalls, landingTime, runPose, totalTime, type RunPlan } from './run.ts';
 
 export interface Entrance {
@@ -50,6 +51,9 @@ export function RunIn({ from, delay, strides, runTime, onLand, children }: RunIn
   useLayoutEffect(() => {
     if (!plan) return;
     let landed = false;
+    let leaped = false;
+    let nextStep = 0;
+    const steps = footfalls(plan);
     const place = (element: HTMLElement | null, time: number) => {
       const p = runPose(plan, time);
       if (element) element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotate}deg) scale(${p.scaleX}, ${p.scaleY})`;
@@ -57,6 +61,14 @@ export function RunIn({ from, delay, strides, runTime, onLand, children }: RunIn
     };
     const draw = (time: number) => {
       const pose = place(figure.current, time);
+      while (nextStep < steps.length && time >= steps[nextStep]!.time) {
+        playFootstep(nextStep);
+        nextStep++;
+      }
+      if (!leaped && time >= plan.runTime) {
+        leaped = true;
+        playLeap();
+      }
       TRAIL.forEach(([lag, opacity], i) => {
         const ghost = ghosts.current[i];
         place(ghost ?? null, time - lag);
@@ -69,6 +81,7 @@ export function RunIn({ from, delay, strides, runTime, onLand, children }: RunIn
       }
       if (!landed && time >= landingTime(plan)) {
         landed = true;
+        playLandingBoing();
         land.current();
       }
     };
