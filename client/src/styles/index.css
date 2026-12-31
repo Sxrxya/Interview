@@ -66,6 +66,22 @@
   .alcove-button { display: block; width: 100%; text-align: inherit; }
   .alcove-button:hover .alcove-figure, .alcove-button:focus-visible .alcove-figure { transform: translateY(-3%) scale(1.045); }
   .alcove-button:hover .alcove-light, .alcove-button:focus-visible .alcove-light { opacity: 1; }
+  /* A figure running on: it must escape the niche, and its name appears only once it lands. */
+  .alcove[data-entrance='running'] .alcove-niche { overflow: visible; }
+  .alcove[data-entrance='running'] .alcove-figure { z-index: 2; }
+  .alcove[data-entrance='running'] .alcove-float { animation: none; }
+  .alcove[data-entrance] .alcove-plinth { transition: color 0.35s; }
+  .alcove[data-entrance='running'] .alcove-plinth { color: transparent; }
+  .alcove[data-entrance='landed'] { animation: thump 0.5s ease-out; }
+  .alcove[data-entrance='landed'] .alcove-light { animation: flare 1.3s ease-out; }
+  .run-figure { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
+  .run-shadow { position: absolute; left: 18%; right: 18%; border-radius: 50%; background: #000; opacity: 0; filter: blur(5px); }
+  .run-floor {
+    position: absolute; height: 2px; opacity: 0; animation: run-floor linear both;
+    background: linear-gradient(90deg, transparent, rgb(247 243 239 / 0.5) 22%, rgb(247 243 239 / 0.5) 78%, transparent);
+  }
+  .run-dust { position: absolute; border-radius: 50%; background: var(--color-ivory); opacity: 0; animation: puff 0.62s ease-out both; }
+
   .alcove[data-inactive='true'] .alcove-figure { filter: grayscale(1) brightness(0.65); }
 
   .modal {
@@ -84,6 +100,10 @@
 }
 
 @keyframes float { 50% { transform: translateY(-2.2%); } }
+@keyframes thump { 0% { translate: 0 0; } 18% { translate: 0 9px; } 48% { translate: 0 -3px; } 100% { translate: 0 0; } }
+@keyframes flare { 0% { opacity: 0.5; } 12% { opacity: 1; scale: 1.25; } 100% { opacity: 0.5; } }
+@keyframes run-floor { 0% { opacity: 0; scale: 0 1; } 14% { opacity: 1; scale: 1 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes puff { 0% { opacity: 0; transform: scale(0.35); } 12% { opacity: 0.6; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5); } }
 @keyframes breathe { 50% { opacity: 0.45; } }
 
 @media (prefers-reduced-motion: reduce) {

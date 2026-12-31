@@ -12,7 +12,7 @@ export function Flecks({ count = 34 }: { count?: number }) {
         width: 4 + Math.random() * 6,
         height: 8 + Math.random() * 9,
         color: COLORS[i % COLORS.length],
-        delay: 0.5 + Math.random() * 1.3,
+        delay: 2.2 + Math.random() * 1.3,
         duration: 3.4 + Math.random() * 2.6,
         drift: (Math.random() - 0.5) * 140,
         turn: 300 + Math.random() * 600,

@@ -41,6 +41,7 @@ export function RoulettePage() {
       <InterviewSidebar />
       <section
         ref={stage}
+        data-stage
         aria-label="Panel selection"
         className={`on-dark relative overflow-hidden text-ivory transition-colors duration-700 [container-type:inline-size] lg:min-h-0 lg:overflow-y-auto lg:[container-type:size] ${scene === 'gallery' ? 'min-h-[430px] bg-burgundy' : 'min-h-[max(620px,100dvh)] bg-night'}`}
       >
