@@ -17,12 +17,8 @@ interface SquadRevealProps {
   onConfirm: () => void;
 }
 
-/** The captain arrives first and alone; the assistants follow from opposite sides. */
+/** Only the captain gets the run-in entrance; assistants simply fade in. */
 const CAPTAIN_RUN = { from: 'left', delay: 0.45, strides: 7, runTime: 1.25 } as const;
-const ASSISTANT_RUNS = [
-  { from: 'left', delay: 2.15, strides: 5, runTime: 0.8 },
-  { from: 'right', delay: 2.4, strides: 5, runTime: 0.8 },
-] as const;
 
 const enter = (delay: number, y = 40) => ({
   initial: { opacity: 0, y },
@@ -51,7 +47,7 @@ export function SquadReveal({ squad, details, timezone, saving, problem, onOpen,
         <div className="flex justify-center gap-10 sm:gap-20 lg:gap-[clamp(90px,17cqw,210px)]">
           {assistants.map((person, i) => (
             <motion.div key={person.id} {...enter(1.5 + i * 0.12)}>
-              <CharacterCard person={person} onOpen={onOpen} entrance={ASSISTANT_RUNS[i]} className="h-[205px] text-[17px] sm:text-[19px] lg:h-[clamp(140px,24cqh,280px)] lg:text-[clamp(16px,2.3cqh,21px)]" />
+              <CharacterCard person={person} onOpen={onOpen} className="h-[205px] text-[17px] sm:text-[19px] lg:h-[clamp(140px,24cqh,280px)] lg:text-[clamp(16px,2.3cqh,21px)]" />
               <span className="sr-only">Assistant {i + 1}</span>
             </motion.div>
           ))}
