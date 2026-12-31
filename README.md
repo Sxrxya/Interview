@@ -39,6 +39,18 @@ npm start
 
 Do not set `VITE_API_BASE_URL` for this setup. If the site and API are hosted separately, set it at build time and add the site to `CLIENT_ORIGIN`.
 
+### Vercel
+
+`vercel.json` has the build settings, so leave them alone when importing the repository. `npm run build:vercel` writes the site as static files and the API as one function to `.vercel/output`.
+
+1. Import the repository in Vercel and deploy. Without the Teable variables nothing private can be reached yet.
+2. **Before adding the token**, open Settings → Deployment Protection, turn on Vercel Authentication and choose **All Deployments**. The default, Standard Protection, leaves the main address public.
+3. Open the main address in a private window. It must ask for a Vercel login.
+4. Add `TEABLE_ACCESS_TOKEN` and `TEABLE_TABLE_ID` under Settings → Environment Variables, then redeploy.
+5. Check that `/api/health` shows `"teableConfigured":true`.
+
+Do not set `PORT`, `CLIENT_ORIGIN` or `VITE_API_BASE_URL` there.
+
 ## Checks
 
 | Command | Covers |

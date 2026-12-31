@@ -49,6 +49,8 @@ const EXPECTED_TYPES: Partial<Record<Field, string[]>> = {
   scheduled_at: ['date'],
   created_at: ['date', 'createdTime'],
 };
+/** Every other column holds free text; a dropdown there would reject real values. */
+const TEXT_TYPES = ['singleLineText', 'longText'];
 const EXPECTED_OPTIONS: Partial<Record<Field, readonly string[]>> = {
   record_type: RECORD_TYPES,
   interviewer_role: ROLES,
@@ -206,8 +208,8 @@ export class TeableService {
         continue;
       }
       resolved.set(name, field);
-      const types = EXPECTED_TYPES[name];
-      if (types && !types.includes(field.type)) problems.push(`${name} must be of type ${types.join(' or ')}`);
+      const types = EXPECTED_TYPES[name] ?? TEXT_TYPES;
+      if (!types.includes(field.type)) problems.push(`${name} must be of type ${types.join(' or ')}`);
       const choices = field.options?.choices?.map((c) => c.name) ?? [];
       const absent = EXPECTED_OPTIONS[name]?.filter((option) => !choices.includes(option)) ?? [];
       if (absent.length) problems.push(`${name} needs the option ${absent.join(', ')}`);

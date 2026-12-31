@@ -33,6 +33,8 @@ The draw must stay uniform and stateless: no history, weighting, balancing or re
 
 **Access.** There is deliberately no sign-in; the owner uses this internally and access is limited by where it is hosted. Writes need the `X-Requested-With: voltare` header and CORS allows only `CLIENT_ORIGIN`, which stops other websites from using a colleague's browser. The draft HMAC key is derived from the Teable token.
 
+**Vercel.** `scripts/build-vercel.ts` writes `.vercel/output`: the client as static files and `server/vercel.ts` bundled as one function. Static files bypass Express there, so security headers are repeated in that script; change them together with helmet's.
+
 ## Conventions
 
 - Relative imports use `.ts`/`.tsx` extensions; `tsc` rewrites them for `dist/`.

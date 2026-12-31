@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, it } from 'vitest';
 import { confirmButton, fillDetails, launch, overflow, rollButton } from '../support/browser.ts';
 
 let app: Awaited<ReturnType<typeof launch>>;
@@ -8,7 +8,8 @@ beforeAll(async () => {
 });
 afterAll(() => app.close());
 
-it.concurrent.each([[320, 640], [390, 844], [768, 1024], [1280, 720], [1920, 1080]])('fits %i x %i on every page', async (width, height) => {
+// Concurrent tests must use the expect from their own context, or polling can attach to another test.
+it.concurrent.for<[number, number]>([[320, 640], [390, 844], [768, 1024], [1280, 720], [1920, 1080]])('fits %i x %i on every page', async ([width, height], { expect }) => {
   const page = await app.open({ viewport: { width, height } });
   const check = async (where: string) => expect(await overflow(page), `${where} overflows at ${width}px`).toBeLessThanOrEqual(0);
   await check('gallery');
